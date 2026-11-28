@@ -116,7 +116,7 @@ export const projects = [
   },
 
   {
-    id: 'navier-stokes-2d',
+    id: 'C++ Simulation Engine',
     title: 'C++ simulation engine',
     status: 'in-progress',
     layout: 'collapsed',
