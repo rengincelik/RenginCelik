@@ -22,7 +22,7 @@ const GRAY_LIGHTEST = 245; // near-white
 const GRAY_DARKEST = 14; // near-black
 const GRAY_LIGHT_FLOOR = 135; // darkest background that still gets dark text
 const GRAY_DARK_CEIL = 88; // lightest background that still gets light text
-const DEFAULT_GRAY = 34; // dark charcoal
+const DEFAULT_GRAY = 78; // dark charcoal
 
 const INK_DARK = [17, 17, 17];
 const INK_LIGHT = [243, 243, 241];

@@ -3,7 +3,7 @@
    --muted, --line, --line-strong and --accent from the slider value. */
 :root {
   /* colour (runtime-driven) */
-  --bg: #222222;
+  --bg: #4e4e4e;
   --fg: #f3f3f1;
   --muted: #9f9f9e;
   --line: #434343;
