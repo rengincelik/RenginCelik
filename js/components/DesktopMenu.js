@@ -1,24 +1,17 @@
 import { h } from '../lib/dom.js';
 
 /**
- * Portfolio file path. Not in the repo yet: while this is empty the item
- * renders as an unfinished (disabled) button. Fill it in when the file exists.
+ * Main menu: window openers and Projects / Experience submenus, laid out on a
+ * fixed ellipse around the title (a plain row on mobile, see desktop.css).
+ *
+ * Positions are not hard-coded per item: with n items, item i sits at angle
+ * -180° + (360° / n) * (i + 0.5), i.e. evenly spaced, clockwise from the upper
+ * left. Adding or removing an item re-spaces the ring with no CSS change.
+ * The order of `items` is the visual order and the tab order.
+ *
+ * Each item also gets data-v (up/down) and data-h (left/right) from its
+ * angle, so its submenu opens outward, away from the title.
  */
-
-// Per-item float settings so the objects drift independently.
-const FLOAT = [
-  { dur: 7.2, delay: -1.0, dx: 5, dy: 7 },
-  { dur: 8.4, delay: -3.5, dx: 6, dy: 5 },
-  { dur: 6.6, delay: -2.2, dx: 4, dy: 8 },
-  { dur: 9.0, delay: -5.1, dx: 7, dy: 6 },
-  { dur: 7.8, delay: -0.4, dx: 5, dy: 9 },
-  { dur: 8.1, delay: -4.3, dx: 6, dy: 7 },
-];
-
-const floatStyle = (i) => {
-  const f = FLOAT[i % FLOAT.length];
-  return `--dur:${f.dur}s;--delay:${f.delay}s;--dx:${f.dx}px;--dy:${f.dy}px`;
-};
 
 /** Brief ring pulse as click feedback (also fires for keyboard activation). */
 function pulse(el) {
@@ -27,10 +20,17 @@ function pulse(el) {
   el.classList.add('is-pulse');
 }
 
-/**
- * Main menu: window openers, Projects / Experience submenus, downloads.
- * Titles of submenu entries come straight from the data files.
- */
+/** Angle (deg) and outward directions for item i of n. */
+function slot(i, n) {
+  const angle = -180 + (360 / n) * (i + 0.5);
+  const rad = (angle * Math.PI) / 180;
+  return {
+    angle,
+    v: Math.sin(rad) < 0 ? 'up' : 'down',
+    h: Math.cos(rad) < 0 ? 'left' : 'right',
+  };
+}
+
 export function DesktopMenu({ site, projects, experience, onOpen, onPreview = () => {} }) {
   let openGroup = null; // { button, list }
 
@@ -46,12 +46,8 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
     openGroup = group;
   };
 
-  const menuButton = (label, index, attrs = {}) => {
-    const el = h(
-      'button',
-      { class: 'menu-item', type: 'button', style: floatStyle(index), ...attrs },
-      label
-    );
+  const menuButton = (label, attrs = {}) => {
+    const el = h('button', { class: 'menu-item', type: 'button', ...attrs }, label);
     el.addEventListener('animationend', (e) => {
       if (e.animationName === 'menu-pulse') el.classList.remove('is-pulse');
     });
@@ -71,9 +67,9 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
     return el;
   };
 
-  const windowItem = (label, index, spec) =>
+  const windowItem = (label, spec) =>
     previewOnHover(
-      menuButton(label, index, {
+      menuButton(label, {
         onclick: (e) => {
           setGroup(null);
           pulse(e.currentTarget);
@@ -83,8 +79,13 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
       spec.id
     );
 
-  const groupItem = (key, label, index, entries) => {
+  const groupItem = (key, label, entries, { primary = false } = {}) => {
     const listId = `submenu-${key}`;
+    const button = menuButton(label, {
+      class: primary ? 'menu-item menu-item--primary' : 'menu-item',
+      'aria-expanded': 'false',
+      'aria-controls': listId,
+    });
     const list = h(
       'ul',
       { class: 'submenu', id: listId, hidden: true, 'aria-label': label },
@@ -98,7 +99,13 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
               {
                 class: 'submenu__item',
                 type: 'button',
-                onclick: () => onOpen(entry),
+                onclick: () => {
+                  setGroup(null);
+                  // The submenu item is about to be hidden: make the parent
+                  // button the window's opener, so closing it returns focus there.
+                  button.focus({ preventScroll: true });
+                  onOpen(entry);
+                },
               },
               entry.title
             ),
@@ -107,32 +114,12 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
         )
       )
     );
-    const button = menuButton(label, index, {
-      'aria-expanded': 'false',
-      'aria-controls': listId,
-    });
     const group = { button, list };
     button.addEventListener('click', () => {
       pulse(button);
       setGroup(openGroup === group ? null : group);
     });
-    return { button, list };
-  };
-
-  const downloadItem = (label, index, href, filename) => {
-    if (!href) {
-      return menuButton(label, index, {
-        class: 'menu-item is-placeholder',
-        'aria-disabled': 'true',
-        title: 'Coming soon',
-      });
-    }
-    const a = h('a', { class: 'menu-item', href, download: filename ?? true, style: floatStyle(index) }, label);
-    a.addEventListener('click', () => pulse(a));
-    a.addEventListener('animationend', (e) => {
-      if (e.animationName === 'menu-pulse') a.classList.remove('is-pulse');
-    });
-    return a;
+    return [button, list];
   };
 
   const projectEntries = projects.map((p) => ({
@@ -148,16 +135,12 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
     data: e,
   }));
 
-  const projectsGroup = groupItem('projects', 'Projects', 1, projectEntries);
-  const experienceGroup = groupItem('experience', 'Experience', 2, experienceEntries);
-
+  // Visual (clockwise from upper left) and tab order.
   const items = [
-    [windowItem('About', 0, { id: 'about', title: 'About', type: 'about', data: site.about })],
-    [projectsGroup.button, projectsGroup.list],
-    [experienceGroup.button, experienceGroup.list],
-    [windowItem('Contact', 3, { id: 'contact', title: 'Contact', type: 'contact', data: site.contact })],
-    [downloadItem('Download Portfolio', 4, site.contact.portfolio)],
-    [downloadItem('Download Resume', 5, site.contact.cv)],
+    [windowItem('About', { id: 'about', title: 'About', type: 'about', data: site.about })],
+    groupItem('projects', 'Projects', projectEntries, { primary: true }),
+    groupItem('experience', 'Experience', experienceEntries),
+    [windowItem('Contact', { id: 'contact', title: 'Contact', type: 'contact', data: site.contact })],
   ];
 
   const nav = h(
@@ -166,8 +149,14 @@ export function DesktopMenu({ site, projects, experience, onOpen, onPreview = ()
     h(
       'ul',
       { class: 'menu__list' },
-      // Submenu lists sit in the <li> but are positioned against the menu.
-      items.map((children) => h('li', { class: 'menu__item' }, children))
+      items.map((children, i) => {
+        const s = slot(i, items.length);
+        return h(
+          'li',
+          { class: 'menu__item', style: `--a:${s.angle}deg`, dataset: { v: s.v, h: s.h } },
+          children
+        );
+      })
     )
   );
 

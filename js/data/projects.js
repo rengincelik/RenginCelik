@@ -44,7 +44,7 @@ export const projects = [
 		tags: ['Vanilla JS · ES Modules', 'Cloudflare Workers', 'D1 (SQLite)', 'i18n', 'Unit tests'],
 		media: {
 			type: 'image',
-			src: 'assets/i-fall-suddenly-poster.webp',
+			src: 'assets/projects/i-fall-suddenly-poster.webp',
 			alt: 'The I Fall Suddenly site in English (light theme) and Turkish (dark theme), showing the screening test.',
 		},
 		spec: {
@@ -87,7 +87,7 @@ export const projects = [
     media: {
       type: 'embed',
       src: 'https://rengincelik.github.io/pipeFlow/',
-      poster: 'assets/pipeflow-poster.webp',
+      poster: 'assets/projects/pipeflow-poster.webp',
       fullUrl: 'https://rengincelik.github.io/pipeFlow/',
       // PipeFlow is a fixed desktop layout with no breakpoints: render it at
       // this size and scale it down to the window.
@@ -116,7 +116,7 @@ export const projects = [
   },
 
   {
-    id: 'C++ Simulation Engine',
+    id: 'navier-stokes-2d',
     title: 'C++ simulation engine',
     status: 'in-progress',
     layout: 'collapsed',
@@ -126,7 +126,7 @@ export const projects = [
     media: {
       type: 'embed',
       src: 'https://rengincelik.github.io/cfd-simulation/',
-      poster: 'assets/cfd-poster.webp',
+      poster: 'assets/projects/cfd-poster.webp',
       fullUrl: 'https://rengincelik.github.io/cfd-simulation/',
       // The page lays itself out (fluid mode) and keeps no state, so same-origin is
       // left out and the sandbox is real. allow-downloads is for Export CSV.

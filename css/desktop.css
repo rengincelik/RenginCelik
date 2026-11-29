@@ -47,7 +47,7 @@ body:has(.desktop) {
 }
 
 .desktop__title {
-  font-size: clamp(2.25rem, 0.5rem + 9vw, 8.5rem);
+  font-size: clamp(2rem, 0.6rem + 5.2vw, 5.5rem);
   font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -60,66 +60,96 @@ body:has(.desktop) {
   color: transparent;
 }
 
-/* ---------- menu ---------- */
+.desktop__role {
+  margin-top: var(--space-4);
+  color: var(--fg);
+  /* a soft halo in the background colour keeps it readable over the dither */
+  text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg), 0 0 18px var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* ---------- menu: fixed ellipse around the identity block ----------
+   DesktopMenu.js gives each item --a (its angle) and data-v / data-h (which
+   way is "outward"). --rx / --ry are the ellipse radii. */
+
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  --rx: clamp(16rem, 34vw, 38rem);
+  --ry: clamp(5.5rem, 17vh, 11rem);
+  /* leave vertical room for the lower items and their submenus */
+  margin-bottom: calc(var(--ry) * 0.5);
+}
+
+.identity {
+  position: relative;
+  z-index: 1;
+}
 
 .menu {
-  position: relative; /* anchor for the submenu tray */
-  max-width: 68rem;
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* the ring box itself never blocks the title */
 }
 
 .menu__list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-4) var(--space-5);
+  position: absolute;
+  inset: 0;
+}
+
+.menu__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: calc(cos(var(--a)) * var(--rx) - 50%) calc(sin(var(--a)) * var(--ry) - 50%);
+  pointer-events: auto;
+  z-index: 2;
 }
 
 .menu-item {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1.35rem;
+  justify-content: center;
+  min-width: 10rem;
+  padding: 0.9rem 1.9rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: transparent;
+  background: var(--bg); /* solid: stays readable over the dithered images */
   color: var(--fg);
   font: inherit;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   line-height: 1.2;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  translate: 0 0;
-  scale: 1;
   transition: scale 0.2s ease, border-color 0.2s, color 0.2s, background-color 0.2s;
-  animation: menu-float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.menu-item--primary {
+  border-color: var(--accent);
 }
 
 .menu-item:hover,
 .menu-item:focus-visible {
-  scale: 1.08;
+  scale: 1.06;
   border-color: var(--accent);
   color: var(--accent);
-  animation-play-state: paused;
 }
 
 .menu-item:active {
-  scale: 0.94;
+  scale: 0.95;
 }
 
 .menu-item[aria-expanded='true'] {
   background: var(--fg);
   border-color: var(--fg);
   color: var(--bg);
-}
-
-.menu-item.is-placeholder,
-.menu-item.is-placeholder:hover {
-  scale: 1;
-  border-style: dashed;
-  border-color: var(--line-strong);
-  color: var(--muted);
-  cursor: not-allowed;
 }
 
 /* Click feedback: a ring that expands and fades. */
@@ -137,19 +167,6 @@ body:has(.desktop) {
   animation: menu-pulse 0.5s ease-out;
 }
 
-@keyframes menu-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  33% {
-    translate: var(--dx, 5px) calc(var(--dy, 7px) * -1);
-  }
-  66% {
-    translate: calc(var(--dx, 5px) * -1) calc(var(--dy, 7px) * 0.5);
-  }
-}
-
 @keyframes menu-pulse {
   from {
     opacity: 0.9;
@@ -161,20 +178,15 @@ body:has(.desktop) {
   }
 }
 
-/* ---------- submenu tray ---------- */
+/* ---------- submenu: a column anchored to its button, opening outward ---------- */
 
 .submenu {
   position: absolute;
-  top: calc(100% + var(--space-4));
-  left: 50%;
-  translate: -50% 0;
-  z-index: 1;
+  z-index: 3;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
   gap: var(--space-2);
   width: max-content;
-  max-width: min(38rem, calc(100vw - 2rem));
   animation: submenu-in 0.18s ease-out;
 }
 
@@ -182,14 +194,36 @@ body:has(.desktop) {
   display: none;
 }
 
+/* vertical: upper items open upward, lower items downward */
+.menu__item[data-v='up'] .submenu {
+  bottom: calc(100% + var(--space-3));
+  flex-direction: column-reverse; /* first entry stays nearest the button */
+}
+
+.menu__item[data-v='down'] .submenu {
+  top: calc(100% + var(--space-3));
+}
+
+/* horizontal: aligned to the button's outer edge */
+.menu__item[data-h='left'] .submenu {
+  right: 0;
+  align-items: flex-end;
+}
+
+.menu__item[data-h='right'] .submenu {
+  left: 0;
+  align-items: flex-start;
+}
+
 .submenu__item {
-  padding: 0.5rem 1rem;
+  padding: 0.55rem 1.1rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--bg);
   color: var(--fg);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: border-color 0.2s, color 0.2s, scale 0.15s;
@@ -199,17 +233,16 @@ body:has(.desktop) {
 .submenu__item:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
-  scale: 1.05;
+  scale: 1.04;
 }
 
 .submenu__item:active {
-  scale: 0.95;
+  scale: 0.96;
 }
 
 @keyframes submenu-in {
   from {
     opacity: 0;
-    translate: -50% -6px;
   }
 }
 
@@ -364,14 +397,49 @@ body:has(.desktop) {
 /* ---------- mobile: simplified menu, one full-screen window, no dragging ---------- */
 
 @media (max-width: 720px) {
+  /* ring -> plain wrapped row under the name; submenus open below their button */
+  .orbit {
+    margin-bottom: 0;
+  }
+
+  .menu {
+    position: static;
+    pointer-events: auto;
+    width: min(100%, 22rem);
+    margin-top: var(--space-6);
+  }
+
+  /* 2 × 2 grid; the list is the positioning context, so an open submenu
+     drops below the whole grid instead of covering the next row */
   .menu__list {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
   }
 
+  .menu__item {
+    position: static;
+    translate: none;
+  }
+
   .menu-item {
+    width: 100%;
+    min-width: 0;
     min-height: 2.75rem;
-    padding: 0.6rem 1.1rem;
-    font-size: var(--text-sm);
+    padding: 0.6rem 1rem;
+    font-size: var(--text-base);
+  }
+
+  .menu__item .submenu {
+    top: calc(100% + var(--space-3)) !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto;
+    flex-direction: column !important;
+    align-items: center !important;
   }
 
   .submenu__item {
@@ -421,6 +489,10 @@ body:has(.desktop) {
 @media (max-height: 480px) {
   .desktop__stage {
     gap: var(--space-4);
+  }
+
+  .orbit {
+    --ry: 4.5rem;
   }
 
   .desktop__title {
@@ -526,7 +598,6 @@ body:has(.desktop) {
 @media (prefers-reduced-motion: reduce) {
   .menu-item,
   .submenu__item {
-    animation: none;
     transition: none;
   }
 

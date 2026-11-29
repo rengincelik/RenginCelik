@@ -5,6 +5,9 @@
 export const site = {
   name: 'Rengin Çelik',
 
+  // One line under the name on the landing screen.
+  role: 'Junior Software Developer · C++ · JavaScript',
+
   nav: [
     { label: 'Work', href: '#work' },
 	  { label: 'Experience', href: '#experience' },

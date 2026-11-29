@@ -34,16 +34,27 @@ export function Desktop({ site, projects, experience }) {
   // background shader draws its visible, dithered version in the same spot.
   const title = h('h1', { class: 'desktop__title' }, site.name.toLocaleUpperCase('tr-TR'));
 
+  // The menu items sit on an ellipse centred on the identity block (title +
+  // role line). On mobile the ring falls back to a row below it (desktop.css).
   stage.append(
     Monogram(),
-    title,
-    DesktopMenu({
-      site,
-      projects,
-      experience,
-      onOpen: windows.open,
-      onPreview: background.preview,
-    })
+    h(
+      'div',
+      { class: 'orbit' },
+      h(
+        'div',
+        { class: 'identity' },
+        title,
+        site.role ? h('p', { class: 'desktop__role' }, site.role) : null
+      ),
+      DesktopMenu({
+        site,
+        projects,
+        experience,
+        onOpen: windows.open,
+        onPreview: background.preview,
+      })
+    )
   );
 
   background.setTitle(title);
