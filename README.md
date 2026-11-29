@@ -2,7 +2,7 @@
 
 # Rengin Çelik
 ### Junior Software Developer
-*Backend, Systems & Numerical Problem Solving*
+*C++ · JavaScript · I build complete projects that solve real technical problems*
 
 [**Portfolio**](https://rengincelik.github.io/RenginCelik/) | [**LinkedIn**](https://linkedin.com/in/rengincelik) | [**Email**](mailto:rengin.celik97@gmail.com) | [**GitHub**](https://github.com/rengincelik)
 
@@ -20,33 +20,38 @@
 
 ### About Me
 
-Software developer with an engineering background — a B.Sc. in Food Engineering from Istanbul Technical University, grounded in fluid mechanics, thermodynamics, and numerical methods. I learn fastest by building: picked up JavaScript to build PipeFlow, a dependency-free browser-based hydraulics simulator, in two months; currently developing a 2D CFD solver in C++. Additional background in real-time graphics and GPU rendering from a fixed-term role at iBright.
+Junior software developer who builds projects end to end: C++ engines and libraries, browser apps in plain JavaScript, and small serverless APIs. I came to software from engineering (B.Sc. Food Engineering, Istanbul Technical University), which taught me to break a hard problem down before writing code. I learn fastest by building: I picked up JavaScript to build PipeFlow in two months, and I'm now writing a C++ simulation engine that runs both natively and in the browser via WebAssembly.
 
-Looking for a junior software developer role — ideally backend, systems, or tools-focused work.
+Looking for a junior software developer role — backend, full-stack or general software development, where the job is writing code and solving the problem itself.
 
 ---
 
 ### Featured Projects
 
-**[2D Navier-Stokes CFD Solver](https://github.com/rengincelik/cfd-simulation)** *(in progress)*
-*A from-scratch incompressible CFD solver in C++.*
-* **Numerics:** Chorin projection method, Gauss-Seidel pressure solve, CFL-based adaptive timestep.
-* **Validation:** Checked against the Ghia et al. lid-driven cavity benchmark.
-* **Rendering:** Real-time velocity/pressure field visualization with SDL2.
+**[I Fall Suddenly](https://github.com/rengincelik/ifallsuddenly)** — **[Live site →](https://rengincelik.github.io/ifallsuddenly/)**
+*Bilingual (Turkish/English) web app with interactive questionnaires and a small serverless API.*
+* **Front end:** Vanilla JS (ES modules), no framework or build step; own i18n engine with lazily loaded language modules.
+* **Back end:** Cloudflare Workers + D1 (SQLite) counter API with origin and content-type checks and per-IP rate limiting.
+* **Quality:** Scoring logic separated from the DOM and unit-tested with `node:test`; answers never leave the browser.
 
-**[PipeFlow Simulator](https://github.com/rengincelik/pipeFlow)** — **[Live Demo →](https://rengincelik.github.io/pipeFlow/)**
-*A browser-based, real-time pipeline flow simulator built for process engineers.*
-* **Architecture:** Vanilla JavaScript (ES Modules), SVG & Canvas 2D rendering, zero external dependencies.
-* **Physics:** Darcy-Weisbach, Colebrook-White (Fixed-point), Borda-Carnot, pump H-Q curve via bisection.
-* **Diagnostics:** 21-rule hydraulic diagnostic engine checked against Crane TP-410 / ISA-75.01.
+**[PipeFlow](https://github.com/rengincelik/pipeFlow)** — **[Live demo →](https://rengincelik.github.io/pipeFlow/)**
+*Real-time simulation app in the browser: build a pipe system by drag and drop, results update every 100 ms.*
+* **Architecture:** Vanilla JS (ES modules), zero dependencies; simulation layer with no DOM access, custom EventEmitter for state changes, explicit state machine.
+* **Engine:** Iterative solvers each tick (fixed-point iteration, bisection) and a 22-rule diagnostic engine running alongside the simulation.
+* **Persistence:** JSON import/export and per-tab auto-save in localStorage.
+
+**[C++ Simulation Engine](https://github.com/rengincelik/cfd-simulation)** — **[Live demo →](https://rengincelik.github.io/cfd-simulation/)** *(in progress)*
+*From-scratch C++17 engine for 2D fluid flow and heat transfer.*
+* **Architecture:** Interface-based design with a one-way dependency flow; config-driven runs, no recompiling.
+* **Cross-platform:** The same solver code runs as native SDL2 apps and in the browser via WebAssembly (Emscripten) through a small C API.
+* **Validation:** Automated comparison against a published benchmark (Ghia et al. 1982) with L₂/L∞ error norms.
 
 ---
 
-### Selected Projects
+### Earlier Work
 
-* **[GPU Instancing Study](https://rengincelik.github.io/GPU_Rendering/)** – High-performance rendering techniques with Compute Shaders and HLSL in Unity, 1M+ objects per draw call.
-* **[URP Shader Library](https://rengincelik.github.io/Shaders/)** – Custom HLSL shaders for advanced surfaces and environmental effects.
-* **[Mini Dev Kit](https://rengincelik.github.io/Mini-Dev-Kit/)** – Modular Unity toolset for streamlined editor workflows and system architecture.
+* **[GPU Instancing Study](https://rengincelik.github.io/GPU_Rendering/)** – Rendering 1M+ objects per draw call with compute shaders and HLSL in Unity (iBright).
+* **[URP Shader Library](https://rengincelik.github.io/Shaders/)** – Custom HLSL shaders for surfaces and environmental effects.
 
 ---
 
@@ -54,11 +59,12 @@ Looking for a junior software developer role — ideally backend, systems, or to
 
 | Category | Competencies |
 | :--- | :--- |
-| **Languages** | C++ (C++17), JavaScript (ES6+), C#, HLSL |
-| **Simulation & Numerics** | Navier-Stokes, Darcy-Weisbach, Gauss-Seidel, Bisection, CFL stability |
-| **Systems & Architecture** | Event-Driven Architecture, State Machines, CMake |
-| **Graphics** | Unity URP, GPU Instancing, Compute Shaders, Shader Development |
-| **Environment** | Git, WebStorm, VS Code, CLion, Unity, Linux (Ubuntu) |
+| **Languages** | C++ (C++17), JavaScript (ES6+), C#, HLSL, SQL (basic) |
+| **Web** | Vanilla JS / ES modules, HTML/CSS, Cloudflare Workers, D1, GitHub Pages |
+| **C++ tooling** | CMake, Emscripten / WebAssembly, SDL2 |
+| **Software design** | Modular, interface-based architecture, state machines, event-driven design, unit testing |
+| **Numerical methods** | Iterative solvers (Gauss–Seidel, fixed-point, bisection), finite differences |
+| **Environment** | Git, Linux (Ubuntu), CLion, WebStorm, VS Code, Unity |
 
 ---
 
@@ -66,7 +72,7 @@ Looking for a junior software developer role — ideally backend, systems, or to
 
 **B.Sc. Food Engineering**
 *Istanbul Technical University (ITU), 2016 – 2022*
-Focus on fluid mechanics, heat & mass transfer, and numerical analysis.
+Fluid mechanics, heat & mass transfer, numerical analysis.
 
 ---
 

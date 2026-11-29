@@ -1,0 +1,609 @@
+/* Desktop shell + window system (Phase 1). Uses the runtime colour vars from
+   tokens.css / BackgroundSlider. Legacy page styles stay in components.css. */
+
+body:has(.desktop) {
+  overflow: hidden;
+}
+
+.desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---------- stage: identity + menu ---------- */
+
+.desktop__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.desktop__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 6vh, 3.5rem);
+  padding: var(--gutter);
+  outline: none;
+}
+
+.monogram {
+  display: block;
+  width: clamp(4.5rem, 1rem + 10vw, 9rem);
+  margin: 0 auto clamp(0.75rem, 2vh, 1.5rem);
+  color: var(--fg);
+}
+
+.monogram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.desktop__title {
+  font-size: clamp(2rem, 0.6rem + 5.2vw, 5.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+/* Background.js draws the title into the shader; the HTML text stays in place
+   (accessible, selectable) but invisible. Without WebGL this class never lands. */
+.desktop__title.is-drawn {
+  color: transparent;
+}
+
+.desktop__role {
+  margin-top: var(--space-4);
+  color: var(--fg);
+  /* a soft halo in the background colour keeps it readable over the dither */
+  text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg), 0 0 18px var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* ---------- menu: fixed ellipse around the identity block ----------
+   DesktopMenu.js gives each item --a (its angle) and data-v / data-h (which
+   way is "outward"). --rx / --ry are the ellipse radii. */
+
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  --rx: clamp(16rem, 34vw, 38rem);
+  --ry: clamp(5.5rem, 17vh, 11rem);
+  /* leave vertical room for the lower items and their submenus */
+  margin-bottom: calc(var(--ry) * 0.5);
+}
+
+.identity {
+  position: relative;
+  z-index: 1;
+}
+
+.menu {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* the ring box itself never blocks the title */
+}
+
+.menu__list {
+  position: absolute;
+  inset: 0;
+}
+
+.menu__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: calc(cos(var(--a)) * var(--rx) - 50%) calc(sin(var(--a)) * var(--ry) - 50%);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.menu-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 10rem;
+  padding: 0.9rem 1.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg); /* solid: stays readable over the dithered images */
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.2s ease, border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.menu-item--primary {
+  border-color: var(--accent);
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  scale: 1.06;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.menu-item:active {
+  scale: 0.95;
+}
+
+.menu-item[aria-expanded='true'] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+/* Click feedback: a ring that expands and fades. */
+.menu-item::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-item.is-pulse::after {
+  animation: menu-pulse 0.5s ease-out;
+}
+
+@keyframes menu-pulse {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+/* ---------- submenu: a column anchored to its button, opening outward ---------- */
+
+.submenu {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: max-content;
+  animation: submenu-in 0.18s ease-out;
+}
+
+.submenu[hidden] {
+  display: none;
+}
+
+/* vertical: upper items open upward, lower items downward */
+.menu__item[data-v='up'] .submenu {
+  bottom: calc(100% + var(--space-3));
+  flex-direction: column-reverse; /* first entry stays nearest the button */
+}
+
+.menu__item[data-v='down'] .submenu {
+  top: calc(100% + var(--space-3));
+}
+
+/* horizontal: aligned to the button's outer edge */
+.menu__item[data-h='left'] .submenu {
+  right: 0;
+  align-items: flex-end;
+}
+
+.menu__item[data-h='right'] .submenu {
+  left: 0;
+  align-items: flex-start;
+}
+
+.submenu__item {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-base);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s, color 0.2s, scale 0.15s;
+}
+
+.submenu__item:hover,
+.submenu__item:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  scale: 1.04;
+}
+
+.submenu__item:active {
+  scale: 0.96;
+}
+
+@keyframes submenu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- windows ---------- */
+
+.desktop__windows {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none; /* only the windows themselves take clicks */
+}
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, calc(100% - 2rem));
+  height: min(22rem, calc(100% - 2rem));
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+  pointer-events: auto;
+  animation: window-in 0.16s ease-out;
+}
+
+.window.is-active {
+  border-color: var(--accent);
+}
+
+.window:focus {
+  outline: none;
+}
+
+.window__titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--hairline);
+  background: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.window.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.window.is-dragging .window__titlebar {
+  cursor: grabbing;
+}
+
+.window__title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.window__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.window__close:hover {
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+  color: var(--accent);
+}
+
+.window__close-label {
+  display: none;
+}
+
+.window__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.window__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--line-strong) 50%,
+    var(--line-strong) 58%,
+    transparent 58%,
+    transparent 70%,
+    var(--line-strong) 70%,
+    var(--line-strong) 78%,
+    transparent 78%
+  );
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.window__resize:hover {
+  --line-strong: var(--accent);
+}
+
+.window__resize:focus-visible {
+  outline-offset: -3px;
+}
+
+.window.is-resizing {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.window.is-resizing iframe {
+  pointer-events: none;
+}
+
+.window__hint {
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* ---------- mobile: simplified menu, one full-screen window, no dragging ---------- */
+
+@media (max-width: 720px) {
+  /* ring -> plain wrapped row under the name; submenus open below their button */
+  .orbit {
+    margin-bottom: 0;
+  }
+
+  .menu {
+    position: static;
+    pointer-events: auto;
+    width: min(100%, 22rem);
+    margin-top: var(--space-6);
+  }
+
+  /* 2 × 2 grid; the list is the positioning context, so an open submenu
+     drops below the whole grid instead of covering the next row */
+  .menu__list {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .menu__item {
+    position: static;
+    translate: none;
+  }
+
+  .menu-item {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    font-size: var(--text-base);
+  }
+
+  .menu__item .submenu {
+    top: calc(100% + var(--space-3)) !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .submenu__item {
+    min-height: 2.75rem;
+  }
+
+  .window {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .window__titlebar {
+    padding: var(--space-2) var(--space-3);
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .window__close {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--text-base);
+  }
+
+  .window__close-icon {
+    display: none;
+  }
+
+  .window__resize {
+    display: none;
+  }
+
+  .window__close-label {
+    display: inline;
+  }
+
+  /* back control on the left, like a navigation bar */
+  .window__titlebar {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-height: 480px) {
+  .desktop__stage {
+    gap: var(--space-4);
+  }
+
+  .orbit {
+    --ry: 4.5rem;
+  }
+
+  .desktop__title {
+    font-size: clamp(1.75rem, 8vh, 3rem);
+  }
+
+  .monogram {
+    width: clamp(2.5rem, 10vh, 4rem);
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* ---------- window content (Phase 2) ---------- */
+
+/* Default size per window type; mobile always goes full screen. */
+.window[data-window-type='about'] {
+  width: min(34rem, calc(100% - 2rem));
+  height: min(30rem, calc(100% - 2rem));
+}
+
+.window[data-window-type='contact'] {
+  width: min(30rem, calc(100% - 2rem));
+  height: min(30rem, calc(100% - 2rem));
+}
+
+.window[data-window-type='project'] {
+  width: min(44rem, calc(100% - 2rem));
+  height: min(36rem, calc(100% - 2rem));
+}
+
+.window[data-window-type='experience'] {
+  width: min(38rem, calc(100% - 2rem));
+  height: min(32rem, calc(100% - 2rem));
+}
+
+/* Projects with a live embed get a bigger window (id = project-<project.id>).
+   Mobile keeps the full-screen rule above. */
+.window[data-window-id='project-navier-stokes-2d'] {
+  width: min(50rem, calc(100% - 2rem));
+  height: min(40rem, calc(100% - 9rem));
+}
+
+.window[data-window-id='project-pipeflow'] {
+  width: min(58rem, calc(100% - 2rem));
+  /* windows open ~100px below the top, so leave room: the body scrolls if needed */
+  height: min(46rem, calc(100% - 9rem));
+}
+
+.window__body {
+  padding: var(--space-5);
+}
+
+.win-project,
+.win-experience,
+.win-contact {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.window .about__body {
+  max-width: none;
+  font-size: var(--text-base);
+}
+
+.window .contact__row {
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+}
+
+.window .contact__link {
+  font-size: var(--text-lg);
+}
+
+/* Legacy section styles key off the viewport; inside a window they must not. */
+.window .job {
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding-block: 0;
+  border-top: 0;
+}
+
+.window .spec__row {
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.window .spec dt {
+  padding-top: 0;
+}
+
+.window .feature__summary {
+  font-size: var(--text-base);
+}
+
+/* A click inside an iframe never reaches the page, so an inactive window's
+   first click must land on the window (to raise it), not on the demo. */
+.window:not(.is-active) iframe {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item,
+  .submenu__item {
+    transition: none;
+  }
+
+  .menu-item.is-pulse::after,
+  .submenu,
+  .window {
+    animation: none;
+  }
+}
