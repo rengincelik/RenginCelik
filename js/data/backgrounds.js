@@ -25,9 +25,10 @@ export const backgrounds = {
     'i-fall-suddenly': { src: 'assets/background/i-fall-suddenly.png' },
     pipeflow: { src: 'assets/background/pipeflow.png' },
     cfd: { src: 'assets/background/cfd.png' },
-  },
+  	laptop: { src: 'assets/background/laptop.png' },
+},
 
-  cycle: ['about', 'me', 'cfd', 'pipeflow', 'me', 'i-fall-suddenly'],
+cycle: ['about', 'laptop', 'cfd', 'pipeflow', 'me', 'i-fall-suddenly'],
 
   windows: {
     about: 'about',
