@@ -1,24 +1,12 @@
 /**
- * Site-wide copy. Every "[ADD: ...]" is a placeholder for you to fill in.
- * Structural labels (Work, About, Contact, ...) live in the components.
+ * Site-wide copy: the name and role line on the desktop, and the About and
+ * Contact windows. Every "[ADD: ...]" is a placeholder for you to fill in.
  */
 export const site = {
   name: 'Rengin Çelik',
 
   // One line under the name on the landing screen.
   role: 'Junior Software Developer · C++ · JavaScript',
-
-  nav: [
-    { label: 'Work', href: '#work' },
-	  { label: 'Experience', href: '#experience' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' },
-  ],
-
-  hero: {
-    statement: 'Engineering background. Software builder.',
-    support: 'I take hard technical problems and turn them into working, validated software.',
-  },
 
   about: {
     // One string per paragraph. Keep it short.
@@ -35,7 +23,7 @@ export const site = {
     githubRepo: 'https://github.com/rengincelik/RenginCelik',
     githubProfile: 'https://github.com/rengincelik',
     linkedin: 'https://linkedin.com/in/rengincelik',
-	  portfolio: 'assets/documents/Rengin_Celik_Portfolio.pdf',
+    portfolio: 'assets/documents/Rengin_Celik_Portfolio.pdf',
     cv: 'assets/documents/Rengin_Celik_Resume.pdf',
   },
 };

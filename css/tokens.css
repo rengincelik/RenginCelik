@@ -1,14 +1,14 @@
-/* Design tokens. Colours below are only the first-paint fallback (dark
-   charcoal): js/components/BackgroundSlider.js overwrites --bg, --fg,
-   --muted, --line, --line-strong and --accent from the slider value. */
+/* Design tokens. Colours below are only the first-paint fallback:
+   js/lib/theme.js overwrites --bg, --fg, --muted, --line, --line-strong and
+   --accent at startup (keep --bg in sync with BG_GRAY there). */
 :root {
   /* colour (runtime-driven) */
   --bg: #4e4e4e;
   --fg: #f3f3f1;
-  --muted: #9f9f9e;
-  --line: #434343;
-  --line-strong: #80807f;
-  --accent: #f5683d;
+  --muted: #c2c2c0;
+  --line: #686868;
+  --line-strong: #989897;
+  --accent: #fab099;
   color-scheme: dark;
 
   /* type */

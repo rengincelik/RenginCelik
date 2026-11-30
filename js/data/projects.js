@@ -1,14 +1,12 @@
 /**
- * Projects, in display order. The Work section is rendered entirely from
- * this array: to add a project, add an object. No HTML, CSS or JS changes.
- * The list number (01, 02, ...) comes from the position in the array.
+ * Projects, in menu order. Each project gets an entry in the Projects submenu
+ * and its own window, both generated from this array: to add a project, add an
+ * object. No HTML, CSS or JS changes.
  *
  * @typedef {Object} Project
- * @property {string}   id          Unique slug; used for the #project-<id> anchor.
+ * @property {string}   id          Unique slug (no spaces); the window id is project-<id>.
  * @property {string}   title
  * @property {'live'|'in-progress'|'archive'} status   'in-progress' shows a badge.
- * @property {'open'|'collapsed'} layout   open = large feature block;
- *                                         collapsed = numbered row that expands into a spec card.
  * @property {string}   summary     One or two sentences.
  * @property {string}   [note]      Optional caveat shown under the summary (e.g. a disclaimer).
  * @property {string[]} tags
@@ -37,7 +35,6 @@ export const projects = [
 		id: 'i-fall-suddenly',
 		title: 'I Fall Suddenly',
 		status: 'live',
-		layout: 'open',
 		summary:
 			'A bilingual (Turkish/English) web app with interactive screening questionnaires, built without a framework, plus a small serverless API for anonymous usage stats. Topic: narcolepsy awareness.',
 		note: 'A screening aid, not a diagnosis. The results only suggest whether it is worth talking to a sleep specialist; only a clinician can diagnose narcolepsy.',
@@ -74,7 +71,6 @@ export const projects = [
     id: 'pipeflow',
     title: 'PipeFlow',
     status: 'live',
-    layout: 'open',
     summary:
       'A real-time simulation app that runs entirely in the browser: users build a pipe system by drag and drop, and the engine recalculates pressures and flows every 100 ms. Plain JavaScript, zero dependencies, no build step.',
     tags: [
@@ -119,7 +115,6 @@ export const projects = [
     id: 'navier-stokes-2d',
     title: 'C++ simulation engine',
     status: 'in-progress',
-    layout: 'collapsed',
     summary:
       'A from-scratch C++17 engine that simulates 2D fluid flow and heat transfer. The same solver code runs as a native desktop app and, compiled to WebAssembly, in the browser.',
     tags: ['C++17', 'CMake', 'WebAssembly', 'Numerical methods'],

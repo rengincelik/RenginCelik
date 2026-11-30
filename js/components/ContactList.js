@@ -34,12 +34,3 @@ export function ContactList(contact) {
 		})
 	);
 }
-
-export function Contact(contact) {
-	return h(
-		'div',
-		{ class: 'section__inner container' },
-		h('h2', { class: 'section__title', id: 'contact-title' }, 'Contact'),
-		ContactList(contact)
-	);
-}

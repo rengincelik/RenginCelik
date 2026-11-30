@@ -18,10 +18,10 @@
 export const backgrounds = {
   intervalMs: 5000,
 
-  // One image per project. Point each src at your dithered image.
+  // The character (me), the day timeline (about) and one image per project.
   images: {
-	  about: {src: 'assets/background/about.png'},
-	  me: { src: 'assets/background/rengin.png'},
+    about: { src: 'assets/background/timeline.webp' },
+    me: { src: 'assets/background/rengin.png' },
     'i-fall-suddenly': { src: 'assets/background/i-fall-suddenly.png' },
     pipeflow: { src: 'assets/background/pipeflow.png' },
     cfd: { src: 'assets/background/cfd.png' },
@@ -30,8 +30,8 @@ export const backgrounds = {
   cycle: ['about', 'me', 'cfd', 'pipeflow', 'me', 'i-fall-suddenly'],
 
   windows: {
-	  about: 'about',
-	  contact: 'me',
+    about: 'about',
+    contact: 'me',
     'project-i-fall-suddenly': 'i-fall-suddenly',
     'project-pipeflow': 'pipeflow',
     'project-navier-stokes-2d': 'cfd',

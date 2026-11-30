@@ -9,9 +9,6 @@ const PLACEHOLDER_SPLIT = /(\[ADD[^\]]*\])/g;
 export const isPlaceholder = (value) =>
   typeof value === 'string' && /\[ADD[^\]]*\]/.test(value);
 
-/** Zero-padded list number: 0 -> "01". */
-export const pad2 = (n) => String(n).padStart(2, '0');
-
 /** Array-ify: undefined -> [], 'a' -> ['a'], ['a'] -> ['a']. */
 export const toArray = (value) => (value == null ? [] : [].concat(value));
 

@@ -31,13 +31,3 @@ export function Job(job) {
     )
   );
 }
-
-/** The whole Experience section, rendered from the experience array. */
-export function Experience(jobs) {
-  return h(
-    'div',
-    { class: 'section__inner container' },
-    h('h2', { class: 'section__title', id: 'experience-title' }, 'Experience'),
-    h('div', { class: 'experience-list' }, jobs.map(Job))
-  );
-}

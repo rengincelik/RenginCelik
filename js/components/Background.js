@@ -21,12 +21,8 @@ const hexToRgb = (value, fallback) => {
 /**
  * Animated desktop background (WebGL2 canvas behind everything).
  *
- * Two independent image sequences can run simultaneously:
- * - cycle: first image sequence
- * - cycle2: second image sequence
- *
- * Each sequence has its own transition state and interval.
- * Window previews affect the first sequence only.
+ * One image sequence (backgrounds.cycle) dissolves from image to image;
+ * hovering a menu item or window previews that window's image instead.
  *
  * setTitle(node) draws the page title into the shader as a dithered layer.
  *
@@ -54,20 +50,11 @@ export function Background(config = backgrounds) {
 		'(prefers-reduced-motion: reduce)'
 	).matches;
 
-	// First image sequence
 	const cycle = (config.cycle ?? []).filter(
 		(k) => config.images?.[k]
 	);
 
 	if (!cycle.length) return none;
-
-	// Second image sequence
-	const cycle2 = (config.cycle2 ?? []).filter(
-		(k) => config.images?.[k]
-	);
-
-	const secondaryEnabled = cycle2.length > 0;
-	const secondaryCycle = secondaryEnabled ? cycle2 : [cycle[0]];
 
 	/* ---------- WebGL ---------- */
 
@@ -241,10 +228,9 @@ export function Background(config = backgrounds) {
 		textures[key] = entry;
 	}
 
-	// Load images used by both sequences and window previews.
+	// Load images used by the sequence and window previews.
 	const used = new Set([
 		...cycle,
-		...cycle2,
 		...Object.values(config.windows ?? {}),
 	]);
 
@@ -433,7 +419,7 @@ export function Background(config = backgrounds) {
 		attributeFilter: ['style', 'data-tone'],
 	});
 
-	/* ---------- first image sequence ---------- */
+	/* ---------- image sequence ---------- */
 
 	let cycleIndex = 0;
 
@@ -441,15 +427,6 @@ export function Background(config = backgrounds) {
 	let shownB = cycle[0];
 
 	let mix = 1;
-
-	/* ---------- second image sequence ---------- */
-
-	let cycleIndex2 = 0;
-
-	let shownC = secondaryCycle[0];
-	let shownD = secondaryCycle[0];
-
-	let mix2 = 1;
 
 	/* ---------- preview and pause state ---------- */
 
@@ -460,7 +437,7 @@ export function Background(config = backgrounds) {
 
 	el.dataset.image = shownB;
 
-	/* ---------- first sequence transition ---------- */
+	/* ---------- transition ---------- */
 
 	function setTarget(key) {
 		if (!key || key === shownB || !textures[key]) return;
@@ -475,30 +452,6 @@ export function Background(config = backgrounds) {
 		}
 
 		el.dataset.image = key;
-
-		requestFrame();
-	}
-
-	/* ---------- second sequence transition ---------- */
-
-	function setTarget2(key) {
-		if (
-			!secondaryEnabled ||
-			!key ||
-			key === shownD ||
-			!textures[key]
-		) {
-			return;
-		}
-
-		if (reduce) {
-			shownC = shownD = key;
-			mix2 = 1;
-		} else {
-			shownC = mix2 >= 0.5 ? shownD : shownC;
-			shownD = key;
-			mix2 = 0;
-		}
 
 		requestFrame();
 	}
@@ -532,7 +485,7 @@ export function Background(config = backgrounds) {
 	const animating = () =>
 		!reduce && !paused && !document.hidden;
 
-	/* ---------- independent timers ---------- */
+	/* ---------- timer ---------- */
 
 	if (!reduce && cycle.length > 1) {
 		setInterval(() => {
@@ -542,17 +495,6 @@ export function Background(config = backgrounds) {
 
 			setTarget(cycle[cycleIndex]);
 		}, config.intervalMs ?? 7000);
-	}
-
-	if (!reduce && cycle2.length > 1) {
-		setInterval(() => {
-			if (!animating()) return;
-
-			cycleIndex2 =
-				(cycleIndex2 + 1) % cycle2.length;
-
-			setTarget2(cycle2[cycleIndex2]);
-		}, config.intervalMs2 ?? 5000);
 	}
 
 	/* ---------- pointer ---------- */
@@ -588,16 +530,8 @@ export function Background(config = backgrounds) {
 
 	const placements = new Map();
 
-	/**
-	 * First sequence:
-	 *   Uses the existing random placement and size variation.
-	 *
-	 * Second sequence:
-	 *   Uses a smaller size and a position opposite to the first image.
-	 *
-	 * Separate cache keys keep the two placement systems independent.
-	 */
-	function fit(aspect, W, H, key, layer = 1, primary = null) {
+	/** Random size and position per image (cached per viewport size). */
+	function fit(aspect, W, H, key) {
 		const landscape = W / H > 0.9;
 		const wide = aspect > 1.6;
 
@@ -611,62 +545,26 @@ export function Background(config = backgrounds) {
 
 		const baseH = Math.min(maxH, maxW / aspect);
 
-		const cacheKey = `${layer}:${key}:${W}x${H}`;
+		const cacheKey = `${key}:${W}x${H}`;
 
 		if (!placements.has(cacheKey)) {
-			const scale = layer === 1
-				? 0.88 + Math.random() * 0.22
-				: 0.68 + Math.random() * 0.10;
-
-			const hh = baseH * scale;
+			const hh = baseH * (0.88 + Math.random() * 0.22);
 			const size = [hh * aspect, hh];
 
 			const padX = W * 0.035;
 			const padY = H * 0.06;
-
-			const minX = size[0] / 2 + padX;
-			const maxX = W - size[0] / 2 - padX;
-
-			const minY = size[1] / 2 + padY;
-			const maxY = H - size[1] / 2 - padY;
-
-			const clamp = (value, min, max) =>
-				Math.max(min, Math.min(max, value));
 
 			const randomBetween = (min, max) =>
 				min <= max
 					? min + Math.random() * (max - min)
 					: (min + max) / 2;
 
-			let center;
+			const center = [
+				randomBetween(size[0] / 2 + padX, W - size[0] / 2 - padX),
+				randomBetween(size[1] / 2 + padY, H - size[1] / 2 - padY),
+			];
 
-			if (layer === 1 || !primary) {
-				center = [
-					randomBetween(minX, maxX),
-					randomBetween(minY, maxY),
-				];
-			} else {
-				// Place the second sequence in the opposite screen quadrant.
-				const targetX =
-					primary.center[0] < W * 0.5
-						? W * 0.72
-						: W * 0.28;
-
-				const targetY =
-					primary.center[1] < H * 0.5
-						? H * 0.72
-						: H * 0.28;
-
-				center = [
-					clamp(targetX, minX, maxX),
-					clamp(targetY, minY, maxY),
-				];
-			}
-
-			placements.set(cacheKey, {
-				size,
-				center,
-			});
+			placements.set(cacheKey, { size, center });
 		}
 
 		return placements.get(cacheKey);
@@ -700,7 +598,6 @@ export function Background(config = backgrounds) {
 
 		last = ms;
 
-		// Advance both transitions independently.
 		if (mix < 1) {
 			mix = Math.min(
 				1,
@@ -708,52 +605,10 @@ export function Background(config = backgrounds) {
 			);
 		}
 
-		if (mix2 < 1) {
-			mix2 = Math.min(
-				1,
-				mix2 + (dt * 1000) / FADE_MS
-			);
-		}
-
 		if (mix >= 1) shownA = shownB;
-		if (mix2 >= 1) shownC = shownD;
 
-		// First sequence placements.
-		const A = fit(
-			textures[shownA].aspect,
-			W,
-			H,
-			shownA,
-			1
-		);
-
-		const B = fit(
-			textures[shownB].aspect,
-			W,
-			H,
-			shownB,
-			1
-		);
-
-		// Second sequence placements use the corresponding first-layer
-		// placements as reference points.
-		const C = fit(
-			textures[shownC].aspect,
-			W,
-			H,
-			shownC,
-			2,
-			A
-		);
-
-		const D = fit(
-			textures[shownD].aspect,
-			W,
-			H,
-			shownD,
-			2,
-			B
-		);
+		const A = fit(textures[shownA].aspect, W, H, shownA);
+		const B = fit(textures[shownB].aspect, W, H, shownB);
 
 		const t = reduce ? 6 : ms / 1000;
 
@@ -797,7 +652,7 @@ export function Background(config = backgrounds) {
 		gl.uniform3fv(u('uFg'), theme.fg);
 		gl.uniform3fv(u('uAcc'), theme.acc);
 
-		// First sequence positions and transition.
+		// Image positions and transition.
 		gl.uniform2f(
 			u('uCA'),
 			A.center[0],
@@ -824,41 +679,9 @@ export function Background(config = backgrounds) {
 
 		gl.uniform1f(u('uMix'), mix);
 
-		// Second sequence positions and transition.
-		gl.uniform2f(
-			u('uCC'),
-			C.center[0],
-			C.center[1]
-		);
-
-		gl.uniform2f(
-			u('uSC'),
-			C.size[0],
-			C.size[1]
-		);
-
-		gl.uniform2f(
-			u('uCD'),
-			D.center[0],
-			D.center[1]
-		);
-
-		gl.uniform2f(
-			u('uSD'),
-			D.size[0],
-			D.size[1]
-		);
-
-		gl.uniform1f(u('uMix2'), mix2);
-
-		gl.uniform1f(
-			u('uLayer2On'),
-			secondaryEnabled ? 1 : 0
-		);
-
 		/* ---------- texture units ---------- */
 
-		// Texture 0: first sequence image A
+		// Texture 0: image A
 		gl.activeTexture(gl.TEXTURE0);
 		gl.bindTexture(
 			gl.TEXTURE_2D,
@@ -866,7 +689,7 @@ export function Background(config = backgrounds) {
 		);
 		gl.uniform1i(u('uTexA'), 0);
 
-		// Texture 1: first sequence image B
+		// Texture 1: image B
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(
 			gl.TEXTURE_2D,
@@ -874,26 +697,10 @@ export function Background(config = backgrounds) {
 		);
 		gl.uniform1i(u('uTexB'), 1);
 
-		// Texture 2: second sequence image C
+		// Texture 2: title mask
 		gl.activeTexture(gl.TEXTURE2);
-		gl.bindTexture(
-			gl.TEXTURE_2D,
-			textures[shownC].tex
-		);
-		gl.uniform1i(u('uTexC'), 2);
-
-		// Texture 3: second sequence image D
-		gl.activeTexture(gl.TEXTURE3);
-		gl.bindTexture(
-			gl.TEXTURE_2D,
-			textures[shownD].tex
-		);
-		gl.uniform1i(u('uTexD'), 3);
-
-		// Texture 4: title mask
-		gl.activeTexture(gl.TEXTURE4);
 		gl.bindTexture(gl.TEXTURE_2D, title.tex);
-		gl.uniform1i(u('uName'), 4);
+		gl.uniform1i(u('uName'), 2);
 
 		gl.uniform1f(
 			u('uNameOn'),
@@ -919,13 +726,7 @@ export function Background(config = backgrounds) {
 
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-		if (
-			animating() ||
-			mix < 1 ||
-			mix2 < 1
-		) {
-			requestFrame();
-		}
+		if (animating() || mix < 1) requestFrame();
 	}
 
 	function requestFrame() {

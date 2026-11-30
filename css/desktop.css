@@ -1,5 +1,6 @@
-/* Desktop shell + window system (Phase 1). Uses the runtime colour vars from
-   tokens.css / BackgroundSlider. Legacy page styles stay in components.css. */
+/* Desktop shell: background, title, menu ring and the window system.
+   Colours come from the runtime vars set by js/lib/theme.js (see tokens.css).
+   Window content styles live in components.css. */
 
 body:has(.desktop) {
   overflow: hidden;

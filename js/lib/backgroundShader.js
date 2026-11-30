@@ -1,9 +1,8 @@
 
 /**
  * Fragment shader for the desktop background: a slowly evolving contour field
- * (isolines of a noise field) plus two independent dithered image sequences.
- * Each sequence samples two images and dissolves between them independently.
- * A third layer draws the site title (a text mask rendered from the <h1>) on
+ * (isolines of a noise field) plus one dithered image layer that dissolves
+ * between two images (the outgoing and the incoming one). A second layer draws the site title (a text mask rendered from the <h1>) on
  * the same dither grid; it turns rainbow-coloured around the cursor.
  * Colours come from uniforms, so the site's theme variables drive them.
  */
@@ -27,7 +26,7 @@ uniform vec3 uBg;
 uniform vec3 uFg;
 uniform vec3 uAcc;
 
-// First image sequence
+// Image layer (A = outgoing, B = incoming)
 uniform vec2 uCA;
 uniform vec2 uSA;
 uniform vec2 uCB;
@@ -35,16 +34,6 @@ uniform vec2 uSB;
 uniform sampler2D uTexA;
 uniform sampler2D uTexB;
 uniform float uMix;
-
-// Second image sequence
-uniform vec2 uCC;
-uniform vec2 uSC;
-uniform vec2 uCD;
-uniform vec2 uSD;
-uniform sampler2D uTexC;
-uniform sampler2D uTexD;
-uniform float uMix2;
-uniform float uLayer2On;
 
 // Title layer
 uniform sampler2D uName;
@@ -175,7 +164,7 @@ void main(){
 		length(fract(fc/cell)-.5)
 	);
 
-	// First image sequence
+	// Image layer
 	float pick=step(hash(cc+3.7),uMix);
 
 	float on=mix(
@@ -184,22 +173,9 @@ void main(){
 		pick
 	);
 
-	// Second image sequence — independent dissolve
-	float pick2=step(hash(cc+17.3),uMix2);
+	// Keep the image layer clear of the title
+	on*=1.-smoothstep(.02,.3,nameMask(fc,3.));
 
-	float on2=mix(
-		layer(uTexC,uCC,uSC,fc,thr,near),
-		layer(uTexD,uCD,uSD,fc,thr,near),
-		pick2
-	)*uLayer2On;
-
-	// Keep both image layers clear of the title
-	float titleClear=1.-smoothstep(.02,.3,nameMask(fc,3.));
-
-	on*=titleClear;
-	on2*=titleClear;
-
-	// Render both image sequences
 	vec3 dc=mix(
 		uFg*.62+uBg*.38,
 		rb,
@@ -207,20 +183,17 @@ void main(){
 	);
 
 	col=mix(col,dc,on*dotm);
-	col=mix(col,dc,on2*dotm);
 
-	// Title layer
 	// Dithered title
-float nm = nameMask(fc, 0.);
-float grain = fbm(cc * .07 + vec2(t * .12, -t * .08));
+	float nm=nameMask(fc,0.);
+	float grain=fbm(cc*.07+vec2(t*.12,-t*.08));
 
-float big = clamp((uSN.y / cell - 14.) / 22., 0., 1.);
-float dens = nm * (mix(.62, .18, big) + .78 * grain + .85 * near);
+	float big=clamp((uSN.y/cell-14.)/22.,0.,1.);
+	float dens=nm*(mix(.62,.18,big)+.78*grain+.85*near);
 
-float non = step(thr, dens);
-vec3 nc = mix(uFg, rb, clamp(near * 1.6, 0., 1.));
-col = mix(col, nc, non * dotm);
-
+	float non=step(thr,dens);
+	vec3 nc=mix(uFg,rb,clamp(near*1.6,0.,1.));
+	col=mix(col,nc,non*dotm);
 
 	o=vec4(col,1.);
 }`;

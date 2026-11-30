@@ -1,11 +1,10 @@
 import { h, tagList, statusBadge, linkList } from '../lib/dom.js';
-import { ProjectMedia } from './ProjectFeature.js';
+import { ProjectMedia } from './ProjectMedia.js';
 import { SpecCard } from './SpecCard.js';
 
 /**
- * One project in a window: media, summary, note, tags, links, spec rows.
- * Same content as ProjectFeature, but one fixed single-column layout
- * (the legacy open/collapsed `layout` field doesn't apply in a window).
+ * One project in a window: media, summary, note, tags, links, spec rows,
+ * in a single column.
  */
 export function ProjectWindow(project) {
   return h(
