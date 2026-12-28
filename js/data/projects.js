@@ -145,4 +145,25 @@ export const projects = [
     },
   },
 
+  {
+    id: 'meshkit',
+    title: 'meshkit',
+    status: 'in-progress',
+    summary:
+      'A C++20 library and command-line tool that loads STL and OBJ triangle meshes, finds problems such as holes and flipped faces, and cuts cross-sections for the simulation engine.',
+    tags: ['C++20', 'CMake', 'GoogleTest', 'Computational geometry'],
+    media: { type: 'none' },
+    spec: {
+      what: 'The command-line tool meshcheck reports counts, surface area, volume and located mesh errors, as text or JSON, with exit codes for scripts. It can also write a cross-section as 2D outlines that the C++ simulation engine reads as obstacles. A 3D viewer is planned.',
+      stack: ['C++20', 'CMake', 'GoogleTest', 'GitHub Actions'],
+      decisions: [
+        'File parsing, vertex welding, edge adjacency and geometric measurements written from scratch',
+        'The loaded mesh is never modified; welding is a separate mapping on top of it',
+        'Tolerances scale with the model size instead of using a fixed epsilon',
+        'Volume is reported only for closed, consistently oriented meshes; otherwise the tool says why not',
+        'Report types live in their own target with no mesh code, so other tools can reuse the format',
+      ],
+      links: [{ label: 'GitHub', url: 'https://github.com/rengincelik/meshkit' }],
+    },
+  },
 ];

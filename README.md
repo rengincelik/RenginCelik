@@ -22,8 +22,9 @@ Based in Istanbul and open to relocating anywhere in Europe. I hold Turkish and 
 | **I Fall Suddenly** | Bilingual (TR/EN) website with a custom i18n engine and a serverless API on Cloudflare Workers + D1 | [Repo](https://github.com/rengincelik/ifallsuddenly) · [Live](https://rengincelik.github.io/ifallsuddenly/) |
 | **PipeFlow** | Real-time pipe-flow simulator in plain JavaScript; re-solves pressure and flow every 100 ms | [Repo](https://github.com/rengincelik/pipeFlow) · [Live](https://rengincelik.github.io/pipeFlow/) |
 | **C++ Simulation Engine** *(in progress)* | 2D Navier-Stokes solver in C++17; runs natively (SDL2) and in the browser (WebAssembly); validated against Ghia et al. (1982) | [Repo](https://github.com/rengincelik/cfd-simulation) · [Live](https://rengincelik.github.io/cfd-simulation/) |
+| **meshkit** *(in progress)* | C++20 library and CLI that checks STL/OBJ meshes and cuts cross-sections for the simulation engine | [Repo](https://github.com/rengincelik/meshkit) |
 
-Each project has a one-page poster in the [portfolio PDF](assets/documents/Rengin_Celik_Portfolio.pdf).
+Each project except meshkit has a one-page poster in the [portfolio PDF](assets/documents/Rengin_Celik_Portfolio.pdf).
 
 ---
 
