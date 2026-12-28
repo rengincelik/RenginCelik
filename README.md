@@ -24,7 +24,7 @@ Based in Istanbul and open to relocating anywhere in Europe. I hold Turkish and 
 | **C++ Simulation Engine** *(in progress)* | 2D Navier-Stokes solver in C++17; runs natively (SDL2) and in the browser (WebAssembly); validated against Ghia et al. (1982) | [Repo](https://github.com/rengincelik/cfd-simulation) · [Live](https://rengincelik.github.io/cfd-simulation/) |
 | **meshkit** *(in progress)* | C++20 library and CLI that checks STL/OBJ meshes and cuts cross-sections for the simulation engine | [Repo](https://github.com/rengincelik/meshkit) |
 
-Each project except meshkit has a one-page poster in the [portfolio PDF](assets/documents/Rengin_Celik_Portfolio.pdf).
+Each project has a one-page poster in the [portfolio PDF](assets/documents/Rengin_Celik_Portfolio.pdf); its last page shows how meshkit, the simulation engine and PipeFlow work together.
 
 ---
 
