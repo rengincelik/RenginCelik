@@ -103,6 +103,7 @@ export const projects = [
         'Iterative solvers every tick: fixed-point iteration for pipe friction, bisection for the pump operating point',
         'Override system: values the user sets take precedence over propagated defaults',
         'Project files: JSON import/export plus per-tab auto-save in localStorage',
+        'Can take loss coefficients for sudden expansions from a table computed by the C++ simulation engine (a 2D approximation), falling back to the formula outside its range',
       ],
       links: [
         { label: 'Live demo', url: 'https://rengincelik.github.io/pipeFlow/' },
@@ -136,6 +137,7 @@ export const projects = [
         'Config-driven runs: parameters live in .cfg files, so no recompiling between experiments',
         'Fields stored in flat, contiguous arrays with row-major indexing for cache-friendly loops',
         "Numerics: Chorin's projection method with an iterative Gauss–Seidel pressure solve",
+        'Works with the other projects: a headless tool computes loss coefficients of a 2D laminar expansion, takes obstacle outlines cut by meshkit, and writes a table PipeFlow can import',
         'Automated validation against a published reference (Ghia et al. 1982) with L₂/L∞ error norms; 64×64 complete, 128×128 in progress',
       ],
       links: [
