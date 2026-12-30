@@ -155,9 +155,16 @@ export const projects = [
       'A C++20 library, command-line tool and browser viewer that loads STL and OBJ triangle meshes, finds problems such as holes and flipped faces, and cuts cross-sections for the simulation engine.',
     tags: ['C++20', 'CMake', 'GoogleTest', 'Computational geometry'],
     media: {
-      type: 'image',
-      src: 'assets/projects/meshkit-viewer.webp',
-      alt: 'The meshkit viewer cutting a damaged sample mesh, with the closed outlines and problem edges highlighted.',
+      type: 'embed',
+      src: 'https://rengincelik.github.io/meshkit/',
+      poster: 'assets/projects/meshkit-viewer.webp',
+      fullUrl: 'https://rengincelik.github.io/meshkit/',
+      // Below 720px the viewer stacks its panel under the 3D view, which does
+      // not fit a project window: render the desktop layout and scale it down.
+      width: 960,
+      height: 600,
+      // same-origin is required to start the viewer's module worker (WASM).
+      sandbox: 'allow-scripts allow-same-origin',
     },
     spec: {
       what: 'The command-line tool meshcheck reports counts, surface area, volume and located mesh errors, as text or JSON, with exit codes for scripts. It can also write a cross-section as 2D outlines that the C++ simulation engine reads as obstacles. A browser viewer runs the same C++ core through WebAssembly and shows selection, welding, mesh errors and slicing.',

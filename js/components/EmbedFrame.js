@@ -8,8 +8,8 @@ import { h, link, picture, isPlaceholder } from '../lib/dom.js';
  * NOTE: never combine allow-scripts + allow-same-origin for a page hosted on
  * the SAME origin as this site; it could remove its own sandbox. Host demos
  * on a different origin/subdomain, or drop allow-same-origin via media.sandbox.
- * (PipeFlow needs same-origin for localStorage and is hosted on this origin, so
- * its sandbox is effectively off; it is our own code.)
+ * (PipeFlow and meshkit need same-origin and are hosted on this origin, so
+ * their sandbox is effectively off; it is our own code.)
  */
 const DEFAULT_SANDBOX = 'allow-scripts allow-same-origin';
 
